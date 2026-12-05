@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLASSIC ROLL — Exploração e Fantasia Estranha</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>CLASSIC ROLL</h1>
+      <span>Exploração &amp; Fantasia Estranha</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-export-log" class="btn-outline" title="Baixar história em Markdown">Exportar Crônica (.md)</button>
+      <button id="btn-reset-game" class="btn-outline danger" title="Apagar progresso e recomeçar">Nova Campanha</button>
+    </div>
+  </header>
+
+  <!-- TELA 1: CRIAÇÃO DE PERSONAGEM -->
+  <main id="screen-creation" class="creation-wrapper">
+    <section class="panel zine-box">
+      <h2>Forjando o Aventureiro</h2>
+      <p class="subtitle">A situação vem antes da regra. Determine quem você é antes de partir para os ermos.</p>
+
+      <div class="creation-grid">
+        <div class="field-group">
+          <label for="char-name">Nome do Personagem</label>
+          <input type="text" id="char-name" placeholder="Ex: Aldric, Vespera, Corvo..." value="Kaelen" />
+        </div>
+
+        <div class="field-group">
+          <label>Atributos &amp; Vitalidade (2d6)</label>
+          <div class="stats-roll-box">
+            <div>Físico: <strong id="prev-fis">0</strong></div>
+            <div>Mental: <strong id="prev-men">0</strong></div>
+            <div>PV Inicial: <strong id="prev-hp">4</strong></div>
+            <div>SV: <strong>9</strong></div>
+            <button type="button" id="btn-roll-stats" class="btn-small">Rolar Atributos</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="char-class">Classe</label>
+          <select id="char-class">
+            <option value="Combatente">Combatente (+1 Ataque)</option>
+            <option value="Especialista">Especialista (+1d6 Ataque Furtivo 1x/combate)</option>
+            <option value="UsuarioMagia">Usuário de Magia (+Nível Conjuração, 2 Magias)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="char-skill">Habilidade Inicial</label>
+          <select id="char-skill">
+            <option value="Batedor">Batedor (+1 explorar ermos/rastros)</option>
+            <option value="EspecializacaoArma">Especialização em Arma (+1 ataque com arma)</option>
+            <option value="Furtividade">Furtividade (+1 agir sem ser percebido)</option>
+            <option value="Medicina">Medicina (+1 tratar ferimentos)</option>
+            <option value="Arrombamento">Arrombamento (+1 fechaduras/armadilhas)</option>
+            <option value="Sensitivo">Sensitivo (+1 perceber sobrenatural)</option>
+            <option value="Preparo">Preparo (1x/expedição declarar item comum)</option>
+            <option value="ConjuracaoCaotica">Conjuração Caótica (1 magia aleatória)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="char-weapon">Arma (1d6)</label>
+          <div class="inline-select">
+            <select id="char-weapon">
+              <option value="Espada|1d6">Espada (1d6)</option>
+              <option value="Machado|1d6">Machado (1d6)</option>
+              <option value="Lança|1d6">Lança (1d6)</option>
+              <option value="Adaga|1d6">Adaga (1d6)</option>
+              <option value="Arco|1d6">Arco + Flechas (1d6)</option>
+              <option value="Bastão|1d6">Porrete ou Bastão (1d6)</option>
+            </select>
+            <button type="button" id="btn-roll-gear" class="btn-small">Rolar Gear</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="char-armor">Proteção &amp; CA (2d6)</label>
+          <select id="char-armor">
+            <option value="Sem proteção|6">Sem proteção (CA 6)</option>
+            <option value="Proteção Leve|7" selected>Proteção Leve (CA 7)</option>
+            <option value="Proteção Relevante|8">Proteção Relevante (CA 8)</option>
+            <option value="Proteção Relevante + Escudo|9">Proteção Relevante + Escudo (CA 9)</option>
+          </select>
+        </div>
+
+        <div class="field-group full-row">
+          <label for="start-hook">Situação Inicial (Comece Pequeno)</label>
+          <select id="start-hook">
+            <option value="torre">Você se abriga sob uma torre em ruínas enquanto uma tempestade ruge nos ermos.</option>
+            <option value="rastros">Rastros estranhos cercam uma aldeia silenciosa; você partiu para descobrir a origem.</option>
+            <option value="prisao">Você acabou de escapar de uma antiga prisão subterrânea com poucos suprimentos.</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="creation-footer">
+        <button id="btn-start-adventure" class="btn-primary">Iniciar Expedição</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- TELA 2: JOGO PRINCIPAL (POINT-AND-CLICK) -->
+  <main id="screen-game" class="game-layout hidden">
+    <!-- COLUNA ESQUERDA: FICHA & EXPEDIÇÃO -->
+    <aside class="panel zine-box sidebar-left">
+      <div class="sheet-header">
+        <h2 id="ui-name">Personagem</h2>
+        <span id="ui-class-lvl">Combatente • Nível 1</span>
+      </div>
+
+      <div class="stat-bars">
+        <div class="stat-box">
+          <span>PV</span>
+          <strong id="ui-hp">6 / 6</strong>
+        </div>
+        <div class="stat-box">
+          <span>CA</span>
+          <strong id="ui-ca">7</strong>
+        </div>
+        <div class="stat-box">
+          <span>SV</span>
+          <strong id="ui-sv">9</strong>
+        </div>
+      </div>
+
+      <div class="stat-bars two-col">
+        <div class="stat-box">
+          <span>Físico</span>
+          <strong id="ui-fis">+0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Mental</span>
+          <strong id="ui-men">+0</strong>
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="expedition-status">
+        <h3>Expedição</h3>
+        <ul class="clean-list">
+          <li><strong>Dia:</strong> <span id="ui-day">1</span></li>
+          <li><strong>Recursos:</strong> <span id="ui-res">2</span> / 6 <small>(menor = melhor)</small></li>
+          <li><strong>Ouro (PO):</strong> <span id="ui-gold">0</span></li>
+          <li><strong>XP:</strong> <span id="ui-xp">0</span> / 1000</li>
+          <li id="ui-arrows-row" class="hidden"><strong>Flechas:</strong> <span id="ui-arrows">0</span></li>
+        </ul>
+      </div>
+
+      <hr />
+
+      <div class="sheet-details">
+        <h3>Equipamento &amp; Dons</h3>
+        <ul class="clean-list">
+          <li><strong>Arma:</strong> <span id="ui-weapon">Espada (1d6)</span></li>
+          <li><strong>Proteção:</strong> <span id="ui-armor">Proteção Leve</span></li>
+          <li><strong>Habilidade:</strong> <span id="ui-skill">Batedor</span></li>
+          <li id="ui-spells-box" class="hidden"><strong>Magias:</strong> <span id="ui-spells">-</span></li>
+        </ul>
+      </div>
+
+      <hr />
+
+      <!-- ORÁCULO SOLO -->
+      <div class="oracle-box">
+        <h3>O Oráculo</h3>
+        <p class="hint">Faça uma pergunta mentalmente e clique:</p>
+        <div class="oracle-buttons">
+          <button class="btn-small" data-odds="unlikely">Improvável</button>
+          <button class="btn-small" data-odds="even">50 / 50</button>
+          <button class="btn-small" data-odds="likely">Provável</button>
+        </div>
+        <div id="oracle-result" class="oracle-output">Aguardando consulta...</div>
+      </div>
+    </aside>
+
+    <!-- COLUNA CENTRAL: CENA INTERATIVA & MAPA HEXAGONAL -->
+    <section class="panel zine-box center-stage">
+      <div class="scene-header">
+        <div>
+          <span class="badge" id="ui-terrain-badge">Planície</span>
+          <h2 id="ui-hex-title">Hexágono Inicial (0, 0)</h2>
+        </div>
+        <span id="ui-hex-feature" class="feature-tag">Região Conhecida</span>
+      </div>
+
+      <!-- JANELA VISUAL POINT-AND-CLICK -->
+      <div class="viewport-frame">
+        <svg id="hex-map-svg" viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="encounter-overlay" class="encounter-card hidden">
+          <div class="enc-badge" id="enc-type">ENCONTRO</div>
+          <h3 id="enc-title">Criatura Avistada</h3>
+          <p id="enc-desc">Descrição da situação...</p>
+          <div id="enc-stats" class="enc-stats"></div>
+        </div>
+      </div>
+
+      <!-- AÇÕES CONTEXTUAIS -->
+      <div class="actions-area">
+        <h3>O que você faz?</h3>
+        <div id="action-buttons" class="action-grid"></div>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: DIÁRIO DE BORDO (CRÔNICA DA HISTÓRIA) -->
+    <aside class="panel zine-box sidebar-right">
+      <div class="log-header">
+        <h3>Diário de Bordo</h3>
+        <span class="hint">Sua história emergente</span>
+      </div>
+      <div id="story-log" class="story-log"></div>
+      <form id="note-form" class="note-form">
+        <input type="text" id="player-note" placeholder="Anotar pensamento ou decisão..." />
+        <button type="submit" class="btn-small">Registrar</button>
+      </form>
+    </aside>
+  </main>
+
+  <script src="tables.js"></script>
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
